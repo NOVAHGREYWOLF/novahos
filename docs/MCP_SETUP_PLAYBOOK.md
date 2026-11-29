@@ -11,10 +11,24 @@ For NovahOS (the local AI) or any agent. Read this before touching an MCP config
    a browser. Stop and ask. Do not ask for, store or relay codes.
 4. **One change at a time, and tell the owner what you changed.**
 
-## Where secrets are
-- Database: set `KP_DB` to the `.kdbx` path. Entries go under a group `MCP/`, one per server (`MCP/github`).
-- Unlock for unattended use with a key file (`KP_KEYFILE`, a key-file-only database). Otherwise `KP_PW_CMD` is a
-  command that prints the password (for example one that reads a root-only file). Ask the owner which is set up.
+## Status: UNLOCK IS NOT DECIDED (read first)
+Unattended (headless) unlock of KeePass is **not approved yet**. The owner's decisions ASK-1..ASK-5 on the passwords
+build are still unanswered. Until he answers, do not assume a key file or a password command exists, do not create
+one, and do not try to unlock the database yourself. If `KP_DB` or an unlock method is not already set, stop and ask.
+What is known so far (secondhand, from ROUTER #146/#147 handoff notes, not verified on a machine):
+- KeePassXC 2.8.0 is on the Surface. `keepassxc-cli` is not installed on novah-vault (VM 103) as of 2026-11-28.
+- A weekly KeePass backup runs Sundays 04:15 to `/srv/backup/keepass` on Overlord, plus a Drive "backup-weekly" copy.
+- A key-file unlock was built on a local Windows branch (`node-vault-keyfile`); Windows Hello unlock and a KeePass MCP
+  server exist on local branch `node-passwords` (GREYWOLF, push disabled, machine off). Prefer that MCP server over
+  this launcher if it lands.
+- `.kdbx` files are deliberately excluded from `scripts/vault_private_sync.py`: never copy the database into the vault sync.
+- "The vault" here means VM 103 novah-vault. Do not confuse it with the "Vault" desk lane or the `lfdesk/vault` code.
+
+## Where secrets are (once unlock is decided)
+- Database: set `KP_DB` to the `.kdbx` path. Entries go under a group `MCP/`, one per server (`MCP/github`). The group
+  layout is a proposal; the real layout is unknown.
+- The launcher supports two unlock inputs, both optional and neither approved: `KP_KEYFILE` (key-file-only database)
+  or `KP_PW_CMD` (a command that prints the password). Ask the owner which, if any, is set up.
 - Read one value, quietly: `keepassxc-cli show -q -s -a Password "$KP_DB" MCP/github --key-file "$KP_KEYFILE" --no-password`
   Only a launcher should do this. You never need to see the value.
 
