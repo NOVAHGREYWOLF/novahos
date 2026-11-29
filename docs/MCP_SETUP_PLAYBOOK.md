@@ -11,10 +11,19 @@ For NovahOS (the local AI) or any agent. Read this before touching an MCP config
    a browser. Stop and ask. Do not ask for, store or relay codes.
 4. **One change at a time, and tell the owner what you changed.**
 
-## Status: UNLOCK IS NOT DECIDED (read first)
-Unattended (headless) unlock of KeePass is **not approved yet**. The owner's decisions ASK-1..ASK-5 on the passwords
-build are still unanswered. Until he answers, do not assume a key file or a password command exists, do not create
-one, and do not try to unlock the database yourself. If `KP_DB` or an unlock method is not already set, stop and ask.
+## Owner decisions (2026-11-28, answered by the owner in the novah-vault check-in session)
+- **Two databases.** NovahOS gets its own separate KeePass database, which it may unlock by itself (headless).
+- **The owner's main database:** NovahOS may use it fully but never see the values, and **only after the owner has
+  unlocked it**. NovahOS never unlocks the main database by itself. The human-unlock-only rule for it stands.
+- ASK-1 = **B**: the login window is on, for the Surface only.
+- ASK-2 = **A**: ordinary entries (not tagged bank, email or admin) fill when a model asks, with no human step.
+  Sensitive entries still need Windows Hello.
+- ASK-3 = **B**: the MCP server shares the app's unlocked session over a user-only named pipe (one unlock, not two).
+- ASK-4: session idle limit **30 minutes**, with a quick way back in (for example KeePassXC Quick Unlock / Hello).
+  The owner did not restate the 1-hour hard cap; confirm it before changing it.
+- ASK-5 = **A**: keep both protections (screen ignores input while Claude drives it; cancelled Hello counts toward cooldown).
+- "Passwords will be in the past" means: existing passwords are rotated out once NovahOS owns the logins.
+
 What is known so far (secondhand, from ROUTER #146/#147 handoff notes, not verified on a machine):
 - KeePassXC 2.8.0 is on the Surface. `keepassxc-cli` is not installed on novah-vault (VM 103) as of 2026-11-28.
 - A weekly KeePass backup runs Sundays 04:15 to `/srv/backup/keepass` on Overlord, plus a Drive "backup-weekly" copy.
@@ -24,11 +33,12 @@ What is known so far (secondhand, from ROUTER #146/#147 handoff notes, not verif
 - `.kdbx` files are deliberately excluded from `scripts/vault_private_sync.py`: never copy the database into the vault sync.
 - "The vault" here means VM 103 novah-vault. Do not confuse it with the "Vault" desk lane or the `lfdesk/vault` code.
 
-## Where secrets are (once unlock is decided)
+## Where NovahOS's own secrets are
 - Database: set `KP_DB` to the `.kdbx` path. Entries go under a group `MCP/`, one per server (`MCP/github`). The group
   layout is a proposal; the real layout is unknown.
-- The launcher supports two unlock inputs, both optional and neither approved: `KP_KEYFILE` (key-file-only database)
-  or `KP_PW_CMD` (a command that prints the password). Ask the owner which, if any, is set up.
+- NovahOS's own database unlocks headless with a key file (`KP_KEYFILE`) readable only by NovahOS's service user on
+  VM 106. `KP_PW_CMD` (a command that prints a password) is also supported but not chosen. Never use either for the
+  owner's main database.
 - Read one value, quietly: `keepassxc-cli show -q -s -a Password "$KP_DB" MCP/github --key-file "$KP_KEYFILE" --no-password`
   Only a launcher should do this. You never need to see the value.
 
