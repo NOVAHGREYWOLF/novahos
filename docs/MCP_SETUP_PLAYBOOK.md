@@ -20,7 +20,7 @@ For NovahOS (the local AI) or any agent. Read this before touching an MCP config
   Sensitive entries still need Windows Hello.
 - ASK-3 = **B**: the MCP server shares the app's unlocked session over a user-only named pipe (one unlock, not two).
 - ASK-4: session idle limit **30 minutes**, with a quick way back in (for example KeePassXC Quick Unlock / Hello).
-  The owner did not restate the 1-hour hard cap; confirm it before changing it.
+  The 1-hour hard cap stays (owner confirmed).
 - ASK-5 = **A**: keep both protections (screen ignores input while Claude drives it; cancelled Hello counts toward cooldown).
 - "Passwords will be in the past" means: existing passwords are rotated out once NovahOS owns the logins.
 
