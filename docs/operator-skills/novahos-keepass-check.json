@@ -1,0 +1,51 @@
+{
+ "id": "novahos-keepass-check",
+ "title": "Look inside VM 106 (NovahOS) before its KeePass setup: OS, keepassxc-cli, service user. Read only.",
+ "class": "inspect",
+ "rehearsal": "dry run only",
+ "source": "written by the Claude session on VM 103 novah-vault, 2026-11-28: exact commands, read only, to be rehearsed before any release",
+ "approved": false,
+ "auto": false,
+ "timeout": 60,
+ "params": {},
+ "rehearse_with": {},
+ "pre": [
+  [
+   "sh",
+   "-c",
+   "qm status 106 | grep -q 'status: running'"
+  ],
+  [
+   "sh",
+   "-c",
+   "qm guest cmd 106 ping"
+  ]
+ ],
+ "run": [
+  [
+   "qm",
+   "guest",
+   "exec",
+   "106",
+   "--timeout",
+   "30",
+   "--",
+   "sh",
+   "-c",
+   "id -un; . /etc/os-release && echo os=$PRETTY_NAME; echo cli=$(command -v keepassxc-cli || echo none); echo svc=$(systemctl list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' | grep -i novah | tr '\\n' ' '); echo procuser=$(ps -eo user=,args= | grep -i '[n]ovahos' | awk '{print $1}' | sort -u | tr '\\n' ' '); echo kpdir=$(test -d /var/lib/novahos/keepass && echo exists || echo absent); df -h /var/lib | tail -1"
+  ]
+ ],
+ "verify": [
+  [
+   "sh",
+   "-c",
+   "qm status 106 | grep -q 'status: running'"
+  ]
+ ],
+ "undo": [
+  [
+   "true"
+  ]
+ ],
+ "notes": "Read only. Runs on Overlord, acts on nothing: qm guest exec asks VM 106's guest agent to run one probe that prints the OS, whether keepassxc-cli exists, running novah* services, the user NovahOS processes run as, whether /var/lib/novahos/keepass exists, and free disk. It installs nothing, writes nothing, and does not stop or restart VM 106 (always on). It is step 1 of docs/MCP_SETUP_PLAYBOOK.md and docs/operator-skills/novahos-keepass-setup.json in NOVAHGREYWOLF/novahos#44. The install and key-file steps are NOT in this skill: making a key is on the never list, so a person runs those. Undo is empty because nothing changes."
+}
